@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Wishing Hut</title>
+<meta name="claude:search" content="A dark, minimal wishlist website with a Baba Yaga theme: a hut on chicken legs, glowing skulls, and gift items shown as offerings. Visitors can filter by category and ask the hut to pick a random gift. Resembles a gift registry or birthday wishlist.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500;1,700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0f0c; --ink:#e9e4d3; --muted:#8a8f7c; --accent:#d1452b; --glow:#d9f27a; --card:#141813; --line:#2a2f25;
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --mono:"Space Mono",ui-monospace,Menlo,Consolas,monospace;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){--bg:#ece5d1;--ink:#1a1d16;--muted:#5d614f;--accent:#a8321f;--glow:#5f7410;--card:#f4eedc;--line:#cfc6aa}
+}
+:root[data-theme="light"]{--bg:#ece5d1;--ink:#1a1d16;--muted:#5d614f;--accent:#a8321f;--glow:#5f7410;--card:#f4eedc;--line:#cfc6aa}
+:root[data-theme="dark"]{--bg:#0d0f0c;--ink:#e9e4d3;--muted:#8a8f7c;--accent:#d1452b;--glow:#d9f27a;--card:#141813;--line:#2a2f25}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:14px;line-height:1.6;
+  background-image:repeating-linear-gradient(90deg,transparent 0 90px,color-mix(in srgb,var(--ink) 4%,transparent) 90px 93px,transparent 93px 230px,color-mix(in srgb,var(--ink) 3%,transparent) 230px 232px);
+}
+main{max-width:980px;margin:0 auto;padding:40px 20px 24px}
+header{text-align:center;padding:8px 0 28px}
+.hut{width:170px;height:auto;margin:0 auto;display:block;overflow:visible}
+.hut .leg{transform-origin:50% 0;animation:step 3.2s ease-in-out infinite}
+.hut .leg.b{animation-delay:-1.6s}
+.hut .win{fill:var(--glow);animation:flick 4s infinite}
+@keyframes step{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes flick{0%,100%{opacity:1}45%{opacity:.5}50%{opacity:.9}55%{opacity:.4}}
+h1{font-family:var(--serif);font-style:italic;font-weight:700;font-size:clamp(2.6rem,9vw,4.6rem);line-height:1;margin:14px 0 8px;letter-spacing:-.02em}
+h1 em{color:var(--accent);font-style:italic}
+.sub{color:var(--muted);max-width:46ch;margin:0 auto;font-size:13px}
+.rule{height:10px;margin:28px 0;background:
+  radial-gradient(circle at 5px 5px,var(--line) 3px,transparent 3.5px) 0 0/22px 10px repeat-x;opacity:.9}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-bottom:26px}
+.chip{font:inherit;font-size:12px;text-transform:uppercase;letter-spacing:.12em;background:none;color:var(--muted);border:1px solid var(--line);padding:7px 14px;cursor:pointer;transition:.2s}
+.chip:hover,.chip[aria-pressed="true"]{color:var(--ink);border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.oracle{color:var(--glow);border-color:var(--glow)}
+.oracle:hover{background:color-mix(in srgb,var(--glow) 14%,transparent);color:var(--glow);border-color:var(--glow)}
+#verdict{display:none;border:1px solid var(--glow);padding:22px;margin:0 auto 28px;max-width:560px;text-align:center;box-shadow:0 0 40px color-mix(in srgb,var(--glow) 18%,transparent)}
+#verdict.on{display:block;animation:rise .5s ease}
+#verdict .k{color:var(--glow);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+#verdict .v{font-family:var(--serif);font-style:italic;font-size:2rem;line-height:1.15;margin:8px 0}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);padding:22px 20px 18px;display:flex;flex-direction:column;gap:10px;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-4px) rotate(-.4deg);border-color:var(--accent)}
+.card .cat{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.card h2{font-family:var(--serif);font-size:1.7rem;font-style:italic;font-weight:500;line-height:1.1;margin:0}
+.card p{margin:0;color:var(--muted);font-size:13px;flex:1}
+.card .row{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--line);padding-top:12px}
+.card a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:1px}
+.card a:hover{color:var(--accent)}
+.eyes{position:absolute;top:14px;right:14px;width:26px;height:14px;opacity:.0;transition:.3s}
+.eyes i{position:absolute;top:2px;width:8px;height:8px;border-radius:50%;background:var(--glow);box-shadow:0 0 10px var(--glow)}
+.eyes i:first-child{left:2px}.eyes i:last-child{right:2px}
+.card:hover .eyes,.card.hit .eyes{opacity:1}
+.card.hit{border-color:var(--glow);box-shadow:0 0 30px color-mix(in srgb,var(--glow) 25%,transparent)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 30px}
+footer .fence{display:flex;justify-content:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+footer svg{width:22px;height:26px;fill:var(--line)}
+footer svg .e{fill:var(--glow);opacity:.0;animation:blink 6s infinite}
+footer svg:nth-child(2n) .e{animation-delay:-2s}footer svg:nth-child(3n) .e{animation-delay:-4s}
+@keyframes blink{0%,70%,100%{opacity:0}78%,90%{opacity:1}}
+.empty{text-align:center;color:var(--muted);grid-column:1/-1;padding:30px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg class="hut" viewBox="0 0 200 190" role="img" aria-label="A hut standing on two chicken legs">
+    <g class="leg a"><path d="M78 118 L70 158 L52 170 M70 158 L70 174 M70 158 L86 172" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="leg b"><path d="M122 118 L130 158 L112 170 M130 158 L130 174 M130 158 L148 172" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <rect x="52" y="72" width="96" height="50" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>
+    <path d="M38 74 L100 24 L162 74 Z" fill="var(--bg)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+    <rect class="win" x="90" y="88" width="20" height="22"/>
+    <path d="M100 88v22M90 99h20" stroke="var(--bg)" stroke-width="2"/>
+    <path d="M100 24 L100 10 M92 14 L108 14" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+  <h1>The Wishing <em>Hut</em></h1>
+  <p class="sub">Things I desire.</p>
+</header>
+
+<div class="rule"></div>
+
+<div class="bar" id="bar"></div>
+<div id="verdict" aria-live="polite"><div class="k">The hut has chosen</div><div class="v" id="vt"></div><div id="vn" style="color:var(--muted)"></div></div>
+<section class="grid" id="grid"></section>
+</main>
+
+<footer>
+  <div class="fence" id="fence" aria-hidden="true"></div>
+  Built from bone and birch &middot; the hut turns toward you
+</footer>
+
+<script>
+// ✎ EDIT YOUR WISHES HERE -------------------------------------------------
+const WISHES = [
+  { name:"Queen Beauty Salon gift card",     cat:"Treats",   price:"Any amount", note:"A nail salon on Bond Street, Wellington. Pick whatever value you like.", url:"https://www.fresha.com/en-GB/a/queen-beauty-salon-wellington-15-bond-street-yxveb67e/gift-cards" },
+  { name:"Tory Urban Retreat gift card", cat:"Treats", price:"Any amount", note:"A Wellington spa for sauna and plunge, massage and float therapy. Choose any value.", url:"https://toryurbanretreat.co.nz/gift-cards/" },
+  { name:"Merino wool bandages, On The Go pack", cat:"Everyday", price:"NZ$22", note:"Thirty breathable merino bandages in three sizes, for scrapes and blisters on adventures.", url:"https://woolaid.com/products/merino-wool-bandages-on-the-go-pack" },
+  { name:"Sets earplugs",                    cat:"Everyday", price:"NZ$39",       note:"Discreet, reusable earplugs that take the edge off loud rooms. Comes in an aluminium case with a carabiner.", url:"https://www.sets.nz/product/sets-ear-plugs" },
+  { name:"Wonderball brass acupressure ball", cat:"Everyday", price:"NZ$66", note:"A spiky, hand-poured brass ball to roll over hands and feet, with a cork mat and stand.", url:"https://www.shaktimat.co.nz/products/wonderball" },
+  { name:"Weber Baby Q half hotplate",       cat:"BBQ",      price:"NZ$89.95", note:"For eggs, pancakes and fried onions on one side, with the grill still going on the other.", url:"https://www.mitre10.co.nz/shop/weber-classic-baby-q-half-hotplate-fits-q1000-q1200/p/239475" },
+  { name:"Weber Baby Q accessory starter pack", cat:"BBQ",   price:"NZ$169",  note:"Frying pan, pizza stone, roasting trivet and trays, all made for the Baby Q.", url:"https://www.mitre10.co.nz/shop/weber-baby-q-accessory-starter-pack-n-series/p/2016576" },
+  { name:"Tabi ballerina flats, black",      cat:"Everyday", price:"NZ$289.95", note:"Split-toe ballet flats in soft knit, with matching socks. Very much a little witchy.", url:"https://goodasgoldshop.com/products/tabi-ballerina-black?variant=41968640163903" },
+  { name:"Shuro angle broom",                cat:"Home",     price:"US$173.60", note:"A handmade Japanese broom of palm fibre and black bamboo. A proper witch’s broom, for corners and stairs.", url:"https://wabisabi-jp.com/products/shuro-angle-broom" }
+];
+// -------------------------------------------------------------------------
+
+const grid = document.getElementById("grid"), bar = document.getElementById("bar");
+const cats = ["All", ...new Set(WISHES.map(w => w.cat))];
+let current = "All";
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function render(){
+  const list = WISHES.map((w,i)=>({...w,i})).filter(w => current==="All" || w.cat===current);
+  grid.innerHTML = list.length ? list.map(w => `
+    <article class="card" id="w${w.i}">
+      <span class="eyes"><i></i><i></i></span>
+      <div class="cat">${esc(w.cat)}</div>
+      <h2>${esc(w.name)}</h2>
+      <p>${esc(w.note)}</p>
+      <div class="row"><span>${esc(w.price)}</span><a href="${esc(w.url)}" target="_blank" rel="noopener">Seek it &rarr;</a></div>
+    </article>`).join("") : '<div class="empty">Nothing here. The hut is hungry.</div>';
+}
+
+function buildBar(){
+  bar.innerHTML = "";
+  cats.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.textContent = c; b.setAttribute("aria-pressed", c===current);
+    b.onclick = () => { current = c; buildBar(); render(); };
+    bar.appendChild(b);
+  });
+  const o = document.createElement("button");
+  o.className = "chip oracle"; o.textContent = "Let the hut choose";
+  o.onclick = consult;
+  bar.appendChild(o);
+}
+
+function consult(){
+  current = "All"; buildBar(); render();
+  const pick = Math.floor(Math.random()*WISHES.length), w = WISHES[pick];
+  document.getElementById("vt").textContent = w.name;
+  document.getElementById("vn").textContent = w.note;
+  const v = document.getElementById("verdict");
+  v.classList.remove("on"); void v.offsetWidth; v.classList.add("on");
+  const el = document.getElementById("w"+pick);
+  el.classList.add("hit"); el.scrollIntoView({behavior:"smooth",block:"center"});
+  setTimeout(()=>el.classList.remove("hit"), 3500);
+}
+
+const skull = '<svg viewBox="0 0 22 26"><path d="M11 1C5 1 1 5 1 11c0 3 1 5 3 6.5V22h3v-3h2v3h4v-3h2v3h3v-4.5C21 16 22 14 22 11 22 5 17 1 11 1z"/><circle class="e" cx="7.5" cy="11" r="2.2"/><circle class="e" cx="14.5" cy="11" r="2.2"/></svg>';
+document.getElementById("fence").innerHTML = skull.repeat(9);
+
+buildBar(); render();
+</script>
+</body>
+</html>
